@@ -1,0 +1,6 @@
+{
+  "name": "The Pavilion Cafe",
+  "description": "Luxury artisanal cafe, specialty coffee, gourmet burgers, Shahi biryani, and outdoor family dining in Phase II Cantt, Gujranwala. Open daily 4:30 PM to 1:00 AM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

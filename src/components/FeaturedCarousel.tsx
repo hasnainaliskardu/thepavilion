@@ -3,6 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { usePavilion } from '../context/PavilionContext';
 import { MENU_ITEMS } from '../data/cafeData';
 import { getCopy } from '../data/translations';
+import { playCarouselTick } from '../utils/soundEffects';
 
 export const FeaturedCarousel: React.FC = () => {
   const { language, addToCart, navigateTo } = usePavilion();
@@ -15,6 +16,7 @@ export const FeaturedCarousel: React.FC = () => {
     MENU_ITEMS.find((m) => m.dailySpecialDay === todayIdx) || MENU_ITEMS[0];
 
   const scrollByCard = (dir: -1 | 1) => {
+    playCarouselTick();
     if (!trackRef.current) return;
     trackRef.current.scrollBy({
       left: dir * 340 * (language === 'ur' ? -1 : 1),

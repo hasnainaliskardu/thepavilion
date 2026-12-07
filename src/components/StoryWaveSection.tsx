@@ -2,6 +2,7 @@ import React from 'react';
 import { usePavilion } from '../context/PavilionContext';
 import { CAFE_INFO } from '../data/cafeData';
 import { getCopy } from '../data/translations';
+import { AnimatedCoffeeVisual } from './AnimatedCoffeeVisual';
 
 export const StoryWaveSection: React.FC = () => {
   const { language } = usePavilion();
@@ -22,17 +23,14 @@ export const StoryWaveSection: React.FC = () => {
       {/* Main Burnt Terracotta Brand Story Band */}
       <div className="bg-[#9D3311] px-4 py-12 sm:px-6 lg:px-8 lg:py-16 text-[#F4EFEA]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left Hand-Held Signature Latte Cutout Card */}
+          {/* Left Hand-Held Signature Latte Animated Cutout Card */}
           <div className="lg:col-span-5 flex justify-center">
-            <div className="relative max-w-xs sm:max-w-sm">
-              <div className="overflow-hidden rounded-[2rem] shadow-2xl ring-2 ring-[#F4EFEA]/20">
-                <img
-                  src={CAFE_INFO.storyImage}
-                  alt="Handcrafted iced espresso at The Pavilion Cafe"
-                  referrerPolicy="no-referrer"
-                  className="aspect-[3/4] w-full object-cover"
-                />
-              </div>
+            <div className="relative w-full max-w-xs sm:max-w-sm">
+              <AnimatedCoffeeVisual
+                src={CAFE_INFO.storyImage}
+                alt="Animated handcrafted iced espresso at The Pavilion Cafe"
+                variant="story"
+              />
               {/* Subtle geometric dot cluster matching inspiration */}
               <div
                 aria-hidden="true"

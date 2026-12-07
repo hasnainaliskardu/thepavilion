@@ -3,6 +3,7 @@ import { Star } from 'lucide-react';
 import { usePavilion } from '../context/PavilionContext';
 import { CAFE_INFO } from '../data/cafeData';
 import { getCopy } from '../data/translations';
+import { AnimatedCoffeeVisual } from './AnimatedCoffeeVisual';
 
 export const ReviewsShowcase: React.FC<{ showForm?: boolean }> = ({ showForm = true }) => {
   const { language, reviews, addReview } = usePavilion();
@@ -66,14 +67,13 @@ export const ReviewsShowcase: React.FC<{ showForm?: boolean }> = ({ showForm = t
               ))}
             </div>
 
-            {/* Centerpiece Beverage Visual */}
+            {/* Centerpiece Scroll-Animated Beverage Visual */}
             <div className="lg:col-span-4 flex justify-center">
-              <div className="w-56 sm:w-64 overflow-hidden rounded-[2rem] bg-[#EFECE6] shadow-xl ring-2 ring-white/70">
-                <img
+              <div className="w-56 sm:w-64">
+                <AnimatedCoffeeVisual
                   src={CAFE_INFO.heroImage}
                   alt="Guest favorite iced coffee at The Pavilion Cafe"
-                  referrerPolicy="no-referrer"
-                  className="aspect-[3/4] w-full object-cover"
+                  variant="reviews"
                 />
               </div>
             </div>

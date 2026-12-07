@@ -1,8 +1,9 @@
 import React from 'react';
-import { Coffee, MessageCircle, Plus, Search, UtensilsCrossed } from 'lucide-react';
+import { Coffee, MessageCircle, Plus, QrCode, Search, UtensilsCrossed } from 'lucide-react';
 import { usePavilion } from '../context/PavilionContext';
 import { MENU_CATEGORIES, MENU_ITEMS } from '../data/cafeData';
 import { getCopy } from '../data/translations';
+import { playMenuClick } from '../utils/soundEffects';
 import { buildWhatsAppQuickUrl } from '../utils/whatsapp';
 
 export const MenuCatalog: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
@@ -14,8 +15,14 @@ export const MenuCatalog: React.FC<{ compact?: boolean }> = ({ compact = false }
     setSelectedCategory,
     addToCart,
     navigateTo,
+    setIsQrModalOpen,
   } = usePavilion();
   const t = getCopy(language);
+
+  const tableParam =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('table')
+      : null;
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredItems = MENU_ITEMS.filter((item) => {
@@ -39,23 +46,40 @@ export const MenuCatalog: React.FC<{ compact?: boolean }> = ({ compact = false }
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-semibold text-[#9D3311]">
-              {language === 'ur' ? 'مکمل فہرست اور قیمتیں' : 'Lunch, Dinner & Specialty Brews'}
+              {tableParam
+                ? `Table ${tableParam} Digital Menu · The Pavilion Cafe`
+                : language === 'ur'
+                ? 'مکمل فہرست اور قیمتیں'
+                : 'Lunch, Dinner & Specialty Brews'}
             </p>
             <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-[#3B140A]">
               {language === 'ur' ? 'دی پویلین کیفے مینیو' : 'The Pavilion Menu'}
             </h2>
           </div>
 
-          {/* Search input inside menu */}
-          <div className="relative w-full md:w-80">
-            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9D3311]" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.hero.searchPlaceholder}
-              className="w-full rounded-full border border-[#3B140A]/15 bg-white py-2.5 pe-4 ps-10 text-sm text-[#3B140A] placeholder:text-[#8C6A5D] focus:border-[#9D3311] focus:outline-none"
-            />
+          {/* Search input + Print QR Code button */}
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <div className="relative flex-1 md:w-72">
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9D3311]" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t.hero.searchPlaceholder}
+                className="w-full rounded-full border border-[#3B140A]/15 bg-white py-2.5 pe-4 ps-10 text-sm text-[#3B140A] placeholder:text-[#8C6A5D] focus:border-[#9D3311] focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                playMenuClick();
+                setIsQrModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#3B140A]/20 bg-white px-4 py-2.5 text-xs font-semibold text-[#3B140A] hover:bg-[#3B140A] hover:text-white transition cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <QrCode className="h-4 w-4 text-[#9D3311]" />
+              <span>{language === 'ur' ? 'QR پرنٹ کریں' : 'Print Menu QR'}</span>
+            </button>
           </div>
         </div>
 
@@ -67,7 +91,10 @@ export const MenuCatalog: React.FC<{ compact?: boolean }> = ({ compact = false }
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setSelectedCategory(cat.id)}
+                onClick={() => {
+                  playMenuClick();
+                  setSelectedCategory(cat.id);
+                }}
                 className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#3B140A] text-[#F4EFEA] shadow-sm'
@@ -106,7 +133,8 @@ export const MenuCatalog: React.FC<{ compact?: boolean }> = ({ compact = false }
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#3B140A]/8 transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  onClick={() => playMenuClick()}
+                  className="flex flex-col justify-between rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#3B140A]/8 transition duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
                 >
                   <div>
                     {item.image ? (
@@ -165,7 +193,10 @@ export const MenuCatalog: React.FC<{ compact?: boolean }> = ({ compact = false }
                       </a>
                       <button
                         type="button"
-                        onClick={() => addToCart(item)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          addToCart(item);
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-full bg-[#3B140A] px-4 py-2 text-xs font-semibold text-[#F4EFEA] transition hover:bg-[#9D3311] cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <Plus className="h-3.5 w-3.5" />

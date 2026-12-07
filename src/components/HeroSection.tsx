@@ -1,8 +1,10 @@
-import React from 'react';
-import { Bell, CalendarCheck, Globe, Search, ShieldCheck, Star } from 'lucide-react';
+import React, { useState } from 'react';
+import { Bell, CalendarCheck, Globe, QrCode, Search, ShieldCheck, Star, Volume2, VolumeX } from 'lucide-react';
 import { usePavilion } from '../context/PavilionContext';
 import { CAFE_INFO } from '../data/cafeData';
 import { getCopy } from '../data/translations';
+import { isSoundEnabled, playMenuClick, setSoundEnabled } from '../utils/soundEffects';
+import { AnimatedCoffeeVisual } from './AnimatedCoffeeVisual';
 import { PWAInstallButton } from './PWAInstallButton';
 
 export const HeroSection: React.FC = () => {
@@ -14,11 +16,21 @@ export const HeroSection: React.FC = () => {
     setSearchQuery,
     enablePushNotifications,
     pushPermission,
+    setIsQrModalOpen,
   } = usePavilion();
   const t = getCopy(language);
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    setSoundOn(next);
+    if (next) playMenuClick();
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    playMenuClick();
     navigateTo('menu', 'full-menu-section');
   };
 
@@ -41,7 +53,7 @@ export const HeroSection: React.FC = () => {
       </svg>
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Workspace Utility Toolbar below header: Language EN/UR, Reviews, Profile Vault, Push & PWA */}
+        {/* Workspace Utility Toolbar below header: Language EN/UR, Reviews, Profile Vault, Sound, QR & PWA */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#3B140A]/10 pb-4">
           <p className="text-xs sm:text-sm font-medium text-[#5C3A2E]">
             {t.hero.kicker}
@@ -60,7 +72,10 @@ export const HeroSection: React.FC = () => {
             >
               <button
                 type="button"
-                onClick={() => setLanguage('en')}
+                onClick={() => {
+                  playMenuClick();
+                  setLanguage('en');
+                }}
                 className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                   language === 'en'
                     ? 'bg-[#3B140A] text-[#F4EFEA]'
@@ -72,7 +87,10 @@ export const HeroSection: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setLanguage('ur')}
+                onClick={() => {
+                  playMenuClick();
+                  setLanguage('ur');
+                }}
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                   language === 'ur'
                     ? 'bg-[#3B140A] text-[#F4EFEA]'
@@ -82,6 +100,32 @@ export const HeroSection: React.FC = () => {
                 اردو
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleSound}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#3B140A]/15 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#3B140A] transition hover:bg-white cursor-pointer whitespace-nowrap shrink-0"
+              title="Toggle menu sound effects"
+            >
+              {soundOn ? (
+                <Volume2 className="h-3.5 w-3.5 text-[#9D3311]" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5 text-[#8C6A5D]" />
+              )}
+              <span>{soundOn ? (language === 'ur' ? 'ساؤنڈ آن' : 'Sound On') : 'Muted'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playMenuClick();
+                setIsQrModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#3B140A]/15 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#3B140A] transition hover:bg-white cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <QrCode className="h-3.5 w-3.5 text-[#9D3311]" />
+              <span>{language === 'ur' ? 'مینیو QR پرنٹ' : 'Menu QR'}</span>
+            </button>
 
             <button
               type="button"
@@ -135,7 +179,7 @@ export const HeroSection: React.FC = () => {
           </h1>
         </div>
 
-        {/* Inspiration-faithful Asymmetric Split: Left Tasting/Venue Note + Centerpiece Splash Beverage + Scalloped Order Stamp */}
+        {/* Inspiration-faithful Asymmetric Split: Left Tasting/Venue Note + Scroll-Animated GIF-Style Coffee Cup + Scalloped Order Stamp */}
         <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           {/* Left Editorial Venue & Tasting Note */}
           <div className="order-2 lg:order-1 lg:col-span-4 space-y-4">
@@ -172,23 +216,20 @@ export const HeroSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Centerpiece Splash Beverage with Scalloped "Order now" Stamp */}
+          {/* Centerpiece Scroll-Animated GIF-Style Splash Beverage with Scalloped "Order now" Stamp */}
           <div className="order-1 lg:order-2 lg:col-span-5 relative flex justify-center">
             <div className="relative w-full max-w-[360px]">
-              <div className="overflow-hidden rounded-[2.25rem] bg-[#EFECE6] shadow-xl ring-1 ring-[#3B140A]/10">
-                <img
-                  src={CAFE_INFO.heroImage}
-                  alt="Signature Iced Caramel Latte at The Pavilion Cafe"
-                  referrerPolicy="no-referrer"
-                  className="aspect-[3/4] w-full object-cover"
-                />
-              </div>
+              <AnimatedCoffeeVisual
+                src={CAFE_INFO.heroImage}
+                alt="Animated Signature Iced Caramel Latte at The Pavilion Cafe"
+                variant="hero"
+              />
 
               {/* Signature Burnt-Terracotta Scalloped "Order now" Stamp */}
               <button
                 type="button"
                 onClick={() => navigateTo('menu', 'full-menu-section')}
-                className="group absolute -bottom-5 -start-4 sm:-start-8 flex h-28 w-28 items-center justify-center rounded-full bg-[#9D3311] text-center text-white shadow-xl transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                className="group absolute -bottom-5 -start-4 sm:-start-8 z-10 flex h-28 w-28 items-center justify-center rounded-full bg-[#9D3311] text-center text-white shadow-xl transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                 style={{
                   boxShadow: '0 14px 30px rgba(157, 51, 17, 0.35)',
                 }}

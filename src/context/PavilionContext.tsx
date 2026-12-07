@@ -18,6 +18,11 @@ import {
   UserProfile,
 } from '../types';
 import { decryptVaultData, encryptVaultData, getKeyFingerprint } from '../utils/cryptoVault';
+import {
+  playAddToCart,
+  playMenuClick,
+  playOrderChime,
+} from '../utils/soundEffects';
 
 const STORAGE_KEYS = {
   lang: 'pavilion_lang_v1',
@@ -70,6 +75,8 @@ interface PavilionContextValue {
   cart: CartItem[];
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
+  isQrModalOpen: boolean;
+  setIsQrModalOpen: (open: boolean) => void;
   addToCart: (item: MenuItem, qty?: number) => void;
   updateCartQty: (itemId: string, delta: number) => void;
   removeFromCart: (itemId: string) => void;
@@ -104,7 +111,15 @@ export const PavilionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const saved = localStorage.getItem(STORAGE_KEYS.lang);
     return saved === 'ur' ? 'ur' : 'en';
   });
-  const [activePage, setActivePage] = useState<ActivePage>('home');
+  const [activePage, setActivePage] = useState<ActivePage>(() => {
+    if (typeof window === 'undefined') return 'home';
+    const params = new URLSearchParams(window.location.search);
+    const v = params.get('view');
+    if (v === 'menu' || v === 'daily' || v === 'booking' || v === 'track' || v === 'reviews' || v === 'profile') {
+      return v;
+    }
+    return 'home';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>('all');
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -116,6 +131,7 @@ export const PavilionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [bookings, setBookings] = useState<TableBooking[]>([]);
   const [reviews, setReviews] = useState<GuestReview[]>(INITIAL_REVIEWS);
@@ -229,6 +245,7 @@ export const PavilionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const navigateTo = useCallback((page: ActivePage, sectionId?: string) => {
+    playMenuClick();
     setActivePage(page);
     if (sectionId) {
       setTimeout(() => {
@@ -242,6 +259,7 @@ export const PavilionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const addToCart = useCallback(
     (item: MenuItem, qty = 1) => {
+      playAddToCart();
       setCart((prev) => {
         const existing = prev.find((c) => c.item.id === item.id);
         if (existing) {
@@ -333,6 +351,7 @@ export const PavilionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       setCart([]);
       setIsCartOpen(false);
+      playOrderChime();
       notify(
         language === 'ur' ? `آرڈر #${newOrder.id} کنفرم` : `Order #${newOrder.id} Confirmed`,
         language === 'ur'
@@ -399,6 +418,7 @@ export const PavilionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         });
       }
 
+      playOrderChime();
       notify(
         language === 'ur' ? 'ٹیبل بکنگ مکمل' : `Table #${booking.id} Reserved`,
         `${booking.date} · ${booking.timeSlot} · ${booking.guests} Guests`
@@ -490,6 +510,8 @@ export const PavilionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         cart,
         isCartOpen,
         setIsCartOpen,
+        isQrModalOpen,
+        setIsQrModalOpen,
         addToCart,
         updateCartQty,
         removeFromCart,
